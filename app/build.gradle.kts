@@ -72,6 +72,8 @@ dependencies {
     //Android
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
+    // collectAsStateWithLifecycle(): declared explicitly instead of relying on a transitive dependency.
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
     implementation("androidx.datastore:datastore:1.3.0")
 

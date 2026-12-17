@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.SubcomposeAsyncImage
 import org.mathieu.cleanrmapi.domain.models.character.Character
@@ -51,7 +51,8 @@ data object CharactersScreen : NavScreen {
     @Composable
     override fun MainComponent(modifier: Modifier) {
         val viewModel: CharactersViewModel = viewModel()
-        val state by viewModel.state.collectAsState()
+        // Collects only while the screen is at least STARTED: no state work in the background.
+        val state by viewModel.state.collectAsStateWithLifecycle()
 
         CharactersContent(
             modifier = modifier,

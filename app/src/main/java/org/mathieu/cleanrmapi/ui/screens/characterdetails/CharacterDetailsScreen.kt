@@ -16,13 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,8 +37,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.SubcomposeAsyncImage
+import org.mathieu.cleanrmapi.ui.core.composables.LocationCard
 import org.mathieu.cleanrmapi.ui.core.composables.PreviewContent
 import org.mathieu.cleanrmapi.ui.core.theme.Purple40
 import org.mathieu.cleanrmapi.ui.navigation.NavScreen
@@ -59,14 +60,16 @@ data class CharacterDetailsScreen(val characterId: Int) : NavScreen {
     @Composable
     override fun MainComponent(modifier: Modifier) {
         val viewModel: CharacterDetailsViewModel = viewModel()
-        val state by viewModel.state.collectAsState()
+        // Collects only while the screen is at least STARTED: no state work in the background.
+        val state by viewModel.state.collectAsStateWithLifecycle()
 
         viewModel.init(characterId = characterId)
 
         CharacterDetailsContent(
             modifier = modifier,
             state = state,
-            onClickBack = viewModel::onBackClicked
+            onClickBack = viewModel::onBackClicked,
+            onClickLocation = viewModel::onLocationClicked
         )
     }
 }
@@ -76,7 +79,8 @@ data class CharacterDetailsScreen(val characterId: Int) : NavScreen {
 private fun CharacterDetailsContent(
     modifier: Modifier = Modifier,
     state: UIState = UIState(),
-    onClickBack: () -> Unit = { }
+    onClickBack: () -> Unit = { },
+    onClickLocation: () -> Unit = { }
 ) = Scaffold(modifier = modifier, topBar = {
 
     Row(
@@ -89,7 +93,10 @@ private fun CharacterDetailsContent(
             modifier = Modifier
                 .padding(16.dp)
                 .clickable(onClick = onClickBack),
-            imageVector = Icons.Default.ArrowBack,
+            // AutoMirrored, not Icons.Default.ArrowBack: the plain icon is deprecated (compiler
+            // warning) and always points left, which reads as "forward" in right-to-left languages.
+            // The mirrored version flips with the layout direction.
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = "",
             colorFilter = ColorFilter.tint(Color.White)
         )
@@ -164,6 +171,17 @@ private fun CharacterDetailsContent(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(text = state.name)
+
+                    if (state.locationId != null) {
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        LocationCard(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            name = state.locationName,
+                            type = state.locationType,
+                            onClick = onClickLocation
+                        )
+                    }
                 }
 
 

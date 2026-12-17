@@ -46,4 +46,11 @@ interface CharacterDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(character: CharacterEntity)
 
+    /**
+     * Returns stored character whose id is in "ids".
+     * Ids that aren't stored will be simply absent from the result.
+     * */
+    @Query("select * from ${CharacterDatabase.CHARACTER_TABLE} where id in (:ids)")
+    suspend fun getCharactersByIds(ids: List<Int>): List<CharacterEntity>
+
 }

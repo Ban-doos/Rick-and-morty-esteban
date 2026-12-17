@@ -2,12 +2,15 @@ package org.mathieu.cleanrmapi.data.local.objects
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.mathieu.cleanrmapi.data.extensions.toIdFromUrl
 import org.mathieu.cleanrmapi.data.local.CharacterDatabase
 import org.mathieu.cleanrmapi.data.remote.responses.CharacterResponse
 import org.mathieu.cleanrmapi.data.repositories.tryOrNull
 import org.mathieu.cleanrmapi.domain.models.character.Character
 import org.mathieu.cleanrmapi.domain.models.character.CharacterGender
 import org.mathieu.cleanrmapi.domain.models.character.CharacterStatus
+import org.mathieu.cleanrmapi.domain.models.location.LocationPreview
+import org.mathieu.cleanrmapi.domain.models.character.CharacterPreview
 
 /**
  * Room entity of a character stored in the local database.
@@ -50,8 +53,8 @@ class CharacterEntity(
 /**
  * Maps the wire DTO [CharacterResponse] to the persisted [CharacterEntity].
  *
- * Field values are carried over exactly as the former `CharacterResponse.toRealmObject()`
- * did, including the `originId` / `locationId` fallbacks (`tryOrNull { ...url.split("/").last().toInt() } ?: -1`).
+ * `originId` and `locationId` are extracted from their URLs with [toIdFromUrl], and fall back
+ * to `-1` when the URL is empty (unknown origin or location).
  */
 internal fun CharacterResponse.toEntity() = CharacterEntity(
     id = id,
@@ -61,9 +64,9 @@ internal fun CharacterResponse.toEntity() = CharacterEntity(
     type = type,
     gender = gender,
     originName = origin.name,
-    originId = tryOrNull { origin.url.split("/").last().toInt() } ?: -1,
+    originId = origin.url.toIdFromUrl() ?: -1,
     locationName = location.name,
-    locationId = tryOrNull { location.url.split("/").last().toInt() } ?: -1,
+    locationId = location.url.toIdFromUrl() ?: -1,
     image = image,
     created = created
 )
@@ -71,11 +74,14 @@ internal fun CharacterResponse.toEntity() = CharacterEntity(
 /**
  * Maps the persisted [CharacterEntity] to the domain [Character].
  *
- * Same deterministic conversion as the former `CharacterObject.toModel()`: unknown
- * enum literals fall back to [CharacterStatus.Unknown] / [CharacterGender.Unknown],
- * origin and location stay a name-to-id `Pair`, and the avatar URL is the `image` field.
+ * Unknown enum literals fall back to "CharacterStatus.Unknown" / "CharacterGender.Unknown",
+ * the origin stays a name-to-id `Pair`, and the avatar URL is the `image` field.
+ *
+ * @param location The stored location of the character, or `null` when it is not known yet.
+ *   In that case the "LocationPreview" is built from "CharacterEntity.locationId" and
+ *   "CharacterEntity.locationName" only, with an empty type and dimension.
  */
-internal fun CharacterEntity.toModel() = Character(
+internal fun CharacterEntity.toModel(location: LocationEntity?) = Character(
     id = id,
     name = name,
     status = tryOrNull { CharacterStatus.valueOf(status) } ?: CharacterStatus.Unknown,
@@ -83,6 +89,28 @@ internal fun CharacterEntity.toModel() = Character(
     type = type,
     gender = tryOrNull { CharacterGender.valueOf(gender) } ?: CharacterGender.Unknown,
     origin = originName to originId,
-    location = locationName to locationId,
+    location = location?.toPreview() ?: LocationPreview(
+        id = locationId,
+        name = locationName,
+        type = "",
+        dimension = ""
+    ),
+    avatarUrl = image
+)
+
+/** Maps the persisted [CharacterEntity] to the domain [CharacterPreview]. */
+internal fun CharacterEntity.toPreview() = CharacterPreview(
+    id = id,
+    name = name,
+    avatarUrl = image
+)
+
+/**
+ * Maps the wire DTO [CharacterResponse] straight to the domain [CharacterPreview], without
+ * persisting it: used for residents of a location that are not stored locally.
+ */
+internal fun CharacterResponse.toPreview() = CharacterPreview(
+    id = id,
+    name = name,
     avatarUrl = image
 )

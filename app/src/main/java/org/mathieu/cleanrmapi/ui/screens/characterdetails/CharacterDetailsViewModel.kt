@@ -2,6 +2,7 @@ package org.mathieu.cleanrmapi.ui.screens.characterdetails
 
 import android.app.Application
 import org.koin.core.component.inject
+import org.mathieu.cleanrmapi.domain.managers.VibrationManager
 import org.mathieu.cleanrmapi.domain.repositories.CharacterRepository
 import org.mathieu.cleanrmapi.presentation.navigation.CharacterDetailsNavigation
 import org.mathieu.cleanrmapi.ui.core.ViewModel
@@ -21,6 +22,8 @@ class CharacterDetailsViewModel(application: Application) : ViewModel<CharacterD
 
     private val characterDetailsNavigation: CharacterDetailsNavigation by inject()
 
+    private val vibrationManager: VibrationManager by inject()
+
     fun init(characterId: Int) {
 
         fetchData(
@@ -28,7 +31,16 @@ class CharacterDetailsViewModel(application: Application) : ViewModel<CharacterD
         ) {
 
             onSuccess {
-                updateState { copy(avatarUrl = it.avatarUrl, name = it.name, error = null) }
+                updateState {
+                    copy(
+                        avatarUrl = it.avatarUrl,
+                        name = it.name,
+                        locationId = it.location.id.takeIf { id -> id >= 0 },
+                        locationName = it.location.name,
+                        locationType = it.location.type,
+                        error = null
+                    )
+                }
             }
 
             onFailure {
@@ -45,13 +57,32 @@ class CharacterDetailsViewModel(application: Application) : ViewModel<CharacterD
         characterDetailsNavigation.goBack()
     }
 
+    /** Location card clicked: gives a haptic feedback, then opens the location details. */
+    fun onLocationClicked() {
+        val locationId = state.value.locationId ?: return
+
+        vibrationManager.vibrate()
+        characterDetailsNavigation.showLocationDetails(locationId)
+    }
+
+    // clic sur la carte (B) -> onLocationClicked() -> VibrationManager (domaine)
+    //  -> VibrationManagerImpl (data) -> context.getVibrator() -> Vibrator, autorisé par la permission VIBRATE
+
 
 }
 
 
+/**
+ * What the details screen displays.
+ *
+ * @property locationId Id of the character's location, `null` when it is unknown: the location card is then hidden.
+ */
 data class CharacterDetailsState(
     val isLoading: Boolean = true,
     val avatarUrl: String = "",
     val name: String = "",
+    val locationId: Int? = null,
+    val locationName: String = "",
+    val locationType: String = "",
     val error: String? = null
 )

@@ -41,4 +41,24 @@ internal class CharacterApi(private val client: HttpClient) {
         .accept(HttpStatusCode.OK)
         .body()
 
+
+    /**
+     * Fetches several characters in a single request ('character/1,2,3').
+     *
+     * The API returns an object instead of an array when only one id is given, so that case
+     * goes through [getCharacter].
+     *
+     * @param ids The unique identifiers of the characters to retrieve.
+     * @return The [CharacterResponse] of each character found, empty when [ids] is empty.
+     * @throws HttpException if the request fails or if the status code is not [HttpStatusCode.OK].
+     */
+    suspend fun getCharactersByIds(ids: List<Int>): List<CharacterResponse> = when (ids.size) {
+        0 -> emptyList()
+        1 -> listOfNotNull(getCharacter(ids.first()))
+        else -> client
+            .get("character/${ids.joinToString(",")}")
+            .accept(HttpStatusCode.OK)
+            .body()
+    }
+
 }
