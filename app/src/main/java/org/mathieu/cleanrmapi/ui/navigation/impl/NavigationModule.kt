@@ -49,7 +49,7 @@ internal class CharacterDetailsNavigationImpl(
     }
 }
 
-/** Decides how the scope back stack changes for each location details navigation intention. */
+/** Location details intentions translated into router calls: leaving the screen pops it. */
 internal class LocationDetailsNavigationImpl(
     private val router: AppRouter
 ) : LocationDetailsNavigation {

@@ -16,7 +16,7 @@ internal class LocationApi(private val client: HttpClient) {
     /**
      * Fetches the details of the location with the given ID.
      *
-     * @param id The unique identifier of the location to retrieve.
+     * @param id Id of the location, as found at the end of its API URL.
      * @return The [LocationResponse] describing the location, its residents given as URLs.
      * @throws HttpException if the request fails or if the status code is not [HttpStatusCode.OK].
      */

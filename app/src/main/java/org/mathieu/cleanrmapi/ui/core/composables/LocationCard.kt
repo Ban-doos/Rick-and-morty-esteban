@@ -51,5 +51,5 @@ fun LocationCard(
 @Preview
 @Composable
 private fun LocationCardPreview() = PreviewContent {
-    LocationCard(name = "Citadel of Ricks", type = "Space station", onClick = { })
+    LocationCard(name = "Anatomy Park", type = "Microverse", onClick = { })
 }

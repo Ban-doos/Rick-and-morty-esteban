@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French variant: picked by Android when the device language is French. -->
+<resources>
+    <string name="back">Retour</string>
+    <string name="characters_title">Personnages</string>
+    <string name="location_card_label">Lieu</string>
+    <string name="location_dimension">Dimension : %1$s</string>
+    <string name="location_residents_title">Résidents (%1$d)</string>
+    <string name="location_no_residents">Aucun résident connu.</string>
+</resources>

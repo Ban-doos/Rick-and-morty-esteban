@@ -75,7 +75,7 @@ internal fun CharacterResponse.toEntity() = CharacterEntity(
  * Maps the persisted [CharacterEntity] to the domain [Character].
  *
  * Unknown enum literals fall back to "CharacterStatus.Unknown" / "CharacterGender.Unknown",
- * the origin stays a name-to-id `Pair`, and the avatar URL is the `image` field.
+ * `origin` is kept as a (name, id) `Pair`, and `image` becomes the avatar URL.
  *
  * @param location The stored location of the character, or `null` when it is not known yet.
  *   In that case the "LocationPreview" is built from "CharacterEntity.locationId" and

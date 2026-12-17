@@ -21,7 +21,7 @@ abstract class CharacterDatabase : RoomDatabase() {
     /** Access point to the character table. */
     abstract fun characterDao(): CharacterDao
 
-    /** Access point to the location table. */
+    /** DAO of the locations cached by [LocationEntity]. */
     abstract fun locationDao(): LocationDao
 
     companion object {

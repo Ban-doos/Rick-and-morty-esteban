@@ -7,16 +7,17 @@ import androidx.room.Query
 import org.mathieu.cleanrmapi.data.local.objects.LocationEntity
 
 /**
- * Room access object exposing the queries the repositories need on the location table.
+ * Room queries on the location table. Only two operations: locations are never listed,
+ * they are only read by id and cached after a network fetch.
  */
 @Dao
 interface LocationDao {
 
-    /** Returns the location stored under [id], or `null` when no such row exists. */
+    /** The cached location with this [id]; `null` means it must be fetched from the API. */
     @Query("select * from ${CharacterDatabase.LOCATION_TABLE} where id = :id")
     suspend fun getLocation(id: Int): LocationEntity?
 
-    /** Persists a location, replacing an existing row with the same [LocationEntity.id]. */
+    /** Caches a location; a newer copy of the same id overwrites the old one. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(location: LocationEntity)
 

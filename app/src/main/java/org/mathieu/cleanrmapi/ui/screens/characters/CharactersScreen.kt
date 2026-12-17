@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -37,6 +38,7 @@ import org.mathieu.cleanrmapi.domain.models.character.Character
 import org.mathieu.cleanrmapi.ui.core.composables.PreviewContent
 import org.mathieu.cleanrmapi.ui.core.theme.Purple40
 import org.mathieu.cleanrmapi.ui.navigation.NavScreen
+import org.mathieu.projet2.R
 
 private typealias UIState = CharactersState
 
@@ -75,7 +77,7 @@ private fun CharactersContent(
             .background(Purple40)
             .padding(16.dp)
             .fillMaxWidth(),
-        text = "Characters",
+        text = stringResource(R.string.characters_title),
         textAlign = TextAlign.Center,
         color = Color.White,
         fontSize = 16.sp,
@@ -89,11 +91,11 @@ private fun CharactersContent(
             .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
-        AnimatedContent(targetState = state.error != null, label = "") {
-            state.error?.let { error ->
+        AnimatedContent(targetState = state.error, label = "") { error ->
+            error?.let { message ->
                 Text(
                     modifier = Modifier.padding(16.dp),
-                    text = error,
+                    text = message,
                     textAlign = TextAlign.Center,
                     color = Purple40,
                     fontSize = 32.sp,

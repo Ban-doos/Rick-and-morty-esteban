@@ -48,7 +48,7 @@ internal class CharacterApi(private val client: HttpClient) {
      * The API returns an object instead of an array when only one id is given, so that case
      * goes through [getCharacter].
      *
-     * @param ids The unique identifiers of the characters to retrieve.
+     * @param ids Ids of the characters to fetch together, e.g. the residents of a location.
      * @return The [CharacterResponse] of each character found, empty when [ids] is empty.
      * @throws HttpException if the request fails or if the status code is not [HttpStatusCode.OK].
      */

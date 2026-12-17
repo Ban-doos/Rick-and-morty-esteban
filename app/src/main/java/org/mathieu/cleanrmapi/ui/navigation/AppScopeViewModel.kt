@@ -35,6 +35,5 @@ class AppScopeViewModel(application: Application) : AndroidViewModel(application
 
     override fun onCleared() {
         unloadKoinModules(navigationBindings)
-        super.onCleared()
     }
 }

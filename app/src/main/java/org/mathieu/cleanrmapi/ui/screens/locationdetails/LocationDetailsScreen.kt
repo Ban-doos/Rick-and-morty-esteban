@@ -41,7 +41,7 @@ import org.mathieu.cleanrmapi.ui.core.theme.Purple40
 import org.mathieu.cleanrmapi.ui.navigation.NavScreen
 import org.mathieu.projet2.R
 
-/** Location details as a navigation key: the location id travels in the constructor. */
+/** Back-stack key of the location details: pushing `LocationDetailsScreen(id)` is all it takes to open it. */
 data class LocationDetailsScreen(val locationId: Int) : NavScreen {
 
     @Composable
@@ -183,10 +183,10 @@ private fun LocationDetailsPreview() = PreviewContent {
     LocationDetailsContent(
         state = LocationDetailsState(
             isLoading = false,
-            name = "Citadel of Ricks",
-            type = "Space station",
-            dimension = "unknown",
-            residents = listOf(CharacterPreview(id = 1, name = "Rick Sanchez", avatarUrl = ""))
+            name = "Anatomy Park",
+            type = "Microverse",
+            dimension = "Dimension C-137",
+            residents = listOf(CharacterPreview(id = 1, name = "Morty Smith", avatarUrl = ""))
         )
     )
 }

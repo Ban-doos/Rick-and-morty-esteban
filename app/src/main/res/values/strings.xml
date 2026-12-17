@@ -1,6 +1,7 @@
 <resources>
-    <string name="app_name">Clean RmApi + MVI</string>
+    <string name="app_name" translatable="false">Clean RmApi + MVI</string>
     <string name="back">Back</string>
+    <string name="characters_title">Characters</string>
     <string name="location_card_label">Location</string>
     <string name="location_dimension">Dimension: %1$s</string>
     <string name="location_residents_title">Residents (%1$d)</string>

@@ -11,7 +11,7 @@ import org.mathieu.cleanrmapi.domain.models.character.Character
  *
  * @property id The unique identifier for the location.
  * @property name The name of the location.
- * @property type The type or category of the location (e.g. Planet, Space station).
+ * @property type The type or category of the location (e.g. Planet, Microverse).
  * @property dimension The dimension or universe where this location exists.
  */
 data class LocationPreview(

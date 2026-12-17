@@ -1,7 +1,7 @@
 package org.mathieu.cleanrmapi.presentation.navigation
 
 /**
- * Navigation intentions of the location-details feature.
+ * What the location details screen may ask of the navigation: leaving it.
  *
  * Implemented in `ui.navigation.impl` over the router, like the other features.
  */

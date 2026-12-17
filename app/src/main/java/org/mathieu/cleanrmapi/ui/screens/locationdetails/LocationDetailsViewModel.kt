@@ -44,7 +44,7 @@ class LocationDetailsViewModel(application: Application) :
         }
     }
 
-    /** Back button pressed: closes this screen through the navigation intention. */
+    /** Back arrow tapped: asks the navigation to leave the location details. */
     fun onBackClicked() {
         locationDetailsNavigation.goBack()
     }

@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Vibration on location card click. Normal permission: granted at install time. -->
+    <!-- Haptic feedback when the location card is tapped. No runtime prompt: Android grants it with the app. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- CleanRmApiApplication starts Koin before any screen is created. -->

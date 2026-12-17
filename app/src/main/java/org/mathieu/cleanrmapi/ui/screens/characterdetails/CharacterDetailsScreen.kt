@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -44,6 +45,7 @@ import org.mathieu.cleanrmapi.ui.core.composables.LocationCard
 import org.mathieu.cleanrmapi.ui.core.composables.PreviewContent
 import org.mathieu.cleanrmapi.ui.core.theme.Purple40
 import org.mathieu.cleanrmapi.ui.navigation.NavScreen
+import org.mathieu.projet2.R
 
 private typealias UIState = CharacterDetailsState
 
@@ -97,7 +99,7 @@ private fun CharacterDetailsContent(
             // warning) and always points left, which reads as "forward" in right-to-left languages.
             // The mirrored version flips with the layout direction.
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "",
+            contentDescription = stringResource(R.string.back),
             colorFilter = ColorFilter.tint(Color.White)
         )
 
@@ -113,11 +115,11 @@ private fun CharacterDetailsContent(
     Box(modifier = Modifier
         .fillMaxSize()
         .padding(paddingValues), contentAlignment = Alignment.Center) {
-        AnimatedContent(targetState = state.error != null, label = "") {
-            state.error?.let { error ->
+        AnimatedContent(targetState = state.error, label = "") { error ->
+            error?.let { message ->
                 Text(
                     modifier = Modifier.padding(16.dp),
-                    text = error,
+                    text = message,
                     textAlign = TextAlign.Center,
                     color = Purple40,
                     fontSize = 32.sp,

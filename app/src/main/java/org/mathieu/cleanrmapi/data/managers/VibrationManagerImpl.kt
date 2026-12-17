@@ -6,14 +6,15 @@ import org.mathieu.cleanrmapi.data.extensions.getVibrator
 import org.mathieu.cleanrmapi.domain.managers.VibrationManager
 
 /** Duration of the click feedback, short enough not to be intrusive. */
-private const val VIBRATION_DURATION_MS = 50L
+private const val VIBRATION_DURATION_MS = 40L
 
 /**
- * [VibrationManager] backed by the system vibrator, reached through [getVibrator].
+ * Android side of [VibrationManager]: the only class that touches the vibrator hardware.
  *
- * Needs the `VIBRATE` permission, declared in the Manifest.
+ * Silently skips devices without a vibrator. Calling it without `VIBRATE` in the Manifest
+ * would throw a `SecurityException`.
  *
- * @property context The application context, injected by Koin.
+ * @property context Long-lived context, so that this singleton never keeps a screen alive.
  */
 internal class VibrationManagerImpl(private val context: Context) : VibrationManager {
 

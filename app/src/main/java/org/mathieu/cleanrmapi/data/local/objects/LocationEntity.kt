@@ -13,7 +13,7 @@ import org.mathieu.cleanrmapi.domain.models.location.LocationPreview
 private const val RESIDENT_IDS_SEPARATOR = ","
 
 /**
- * Room entity of a location stored in the local database.
+ * Row of the location table: the cached copy of a location fetched from the API.
  *
  * This type never leaves the data layer: it is mapped to the domain by [toModel] and [toPreview].
  *
