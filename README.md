@@ -19,7 +19,7 @@ Toucher la carte d'une location fait vibrer l'appareil.
 | Préférences (pagination) | DataStore |
 | Images | Coil 3 |
 
-Tout le code est dans le module `:app`, sous le package `org.mathieu.cleanrmapi`.
+Tout le code est dans le module `:app`, sous le package `org.mathieu.cleanrmapi`. Toutes les versions de ces bibliothèques sont déclarées à un seul endroit, le catalogue `gradle/libs.versions.toml`.
 
 ---
 
@@ -58,6 +58,25 @@ Le projet suit une architecture en couches (Clean Architecture). Chaque couche a
 ---
 
 ## 3. Arborescence
+
+À la racine du dépôt :
+
+```
+Rick-and-morty-esteban/
+├── app/
+│   ├── build.gradle.kts      configuration du module, dépendances en régions commentées
+│   ├── lint.xml              règles Lint désactivées volontairement (voir la section 9)
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/             le code (arbre ci-dessous)
+│       └── res/              ressources : values/ (anglais), values-fr/ (français)
+├── docs/NAVIGATION.md        le système de navigation en détail
+├── gradle/libs.versions.toml catalogue de toutes les versions
+├── CONVENTIONS.md            règles de nommage
+└── README.md
+```
+
+Dans le module `:app` :
 
 ```
 org.mathieu.cleanrmapi
@@ -169,10 +188,23 @@ Le fonctionnement complet est détaillé dans **[docs/NAVIGATION.md](docs/NAVIGA
 - **Lancement** : ouvrir le dossier dans Android Studio, puis lancer la configuration `app`, ou exécuter `./gradlew :app:installDebug`.
 - ⚠️ **Si une ancienne version est installée**, la désinstaller d'abord. Le passage au schéma 2 vide la base, alors que le numéro de page enregistré dans DataStore est conservé : la liste pourrait reprendre au milieu.
 - La vibration ne se ressent pas sur un émulateur : il faut la tester sur un appareil physique.
+- **Langue** : l'appli s'affiche en français si l'appareil est en français (`values-fr/`), et en anglais sinon.
 
 ---
 
-## 9. Conventions et limites connues
+## 9. Qualité du code
+
+- **Lint** : `./gradlew :app:lintDebug` ne remonte aucun problème. Trois règles sont désactivées volontairement dans `app/lint.xml`, chacune avec sa justification :
+  - `OldTargetApi` : le `targetSdk` reste à 34. À partir de 35, Android impose l'affichage plein écran (edge-to-edge), et les barres du haut passeraient sous la barre d'état ;
+  - `GradleDependency` et `NewerVersionAvailable` : les versions plus récentes de core-ktx, lifecycle, du BOM Compose et de Coil exigent `compileSdk` 37.1. Les versions sont donc figées dans le catalogue.
+- **Gradle** : aucun warning à la compilation. Aucune version n'est écrite dans les scripts : tout passe par `gradle/libs.versions.toml`.
+- **Textes** : tous les textes affichés sont dans `strings.xml`, en anglais et en français. Lint ne détecte pas les textes en dur dans Compose : cette règle est donc écrite dans `CONVENTIONS.md`.
+- **Accessibilité** : les icônes cliquables (flèches retour) ont une `contentDescription`, lue par TalkBack.
+- **Cycle de vie** : chaque écran collecte son state avec `collectAsStateWithLifecycle()`.
+
+---
+
+## 10. Conventions et limites connues
 
 Les conventions de nommage (fichiers, classes, actions, ressources) sont décrites dans **[CONVENTIONS.md](CONVENTIONS.md)**.
 

@@ -4,4 +4,9 @@
          would push the custom top bars under the status bar. Raising it needs the screens to
          handle window insets first, and a test on a real device. -->
     <issue id="OldTargetApi" severity="ignore" />
+
+    <!-- Newer releases of core-ktx, lifecycle, the Compose BOM and Coil exist, but they require
+         compileSdk 37.1. Versions are pinned on purpose in gradle/libs.versions.toml. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
 </lint>

@@ -3,10 +3,10 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     // No `org.jetbrains.kotlin.android`: AGP 9's built-in Kotlin compiles this module
     // (developer.android.com/build/migrate-to-built-in-kotlin).
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
-    kotlin("plugin.serialization")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -62,73 +62,75 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
-val koinVersion: String by project
-val ktorVersion: String by project
-val coroutinesVersion: String by project
-val roomVersion: String by project
-
+// Every version comes from gradle/libs.versions.toml: no version is written here.
 dependencies {
 
-    //Android
-    implementation("androidx.core:core-ktx:1.19.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
+    // region AndroidX
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     // collectAsStateWithLifecycle(): declared explicitly instead of relying on a transitive dependency.
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
-    implementation("androidx.datastore:datastore-preferences:1.3.0")
-    implementation("androidx.datastore:datastore:1.3.0")
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.datastore)
+    // endregion
 
-    //Compose
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
+    // region Compose
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
     // material-icons-core is no longer a transitive dependency of material3: the BOM pins it.
-    implementation("androidx.compose.material:material-icons-core")
-    //Navigation3 (latest stable on Maven Central: no preview taken)
-    implementation("org.jetbrains.androidx.navigation3:navigation3-ui:1.2.0")
-    implementation("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0")
+    implementation(libs.androidx.compose.material.icons.core)
+    // endregion
 
-    // Coil 3.6.3 (io.coil-kt.coil3): latest stable on Maven Central (coil3/coil-compose
-    // metadata), with the Coil 2 -> 3 source migration (package coil -> coil3). Coil 3's
-    // core no longer fetches from the network: coil-network-ktor3 restores it and reuses the
-    // Ktor CIO engine already on this module's classpath (coil-kt.github.io/coil/network/).
-    implementation("io.coil-kt.coil3:coil:3.6.3")
-    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
-    implementation("io.coil-kt.coil3:coil-gif:3.6.3")
-    implementation("io.coil-kt.coil3:coil-network-ktor3:3.6.3")
+    // region Navigation3
+    implementation(libs.navigation3.ui)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    // endregion
 
+    // region Images (Coil 3)
+    // Coil 3's core no longer fetches from the network: coil-network-ktor3 restores it and reuses
+    // the Ktor CIO engine already on this module's classpath (coil-kt.github.io/coil/network/).
+    implementation(libs.coil)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
+    implementation(libs.coil.network.ktor3)
+    // endregion
 
-    //Koin
-    implementation( "io.insert-koin:koin-androidx-compose:$koinVersion")
-    implementation("io.insert-koin:koin-android:$koinVersion")
+    // region Dependency injection (Koin)
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.android)
+    // endregion
 
-    //Ktor
-    implementation("io.ktor:ktor-client-core:$ktorVersion")
-    implementation("io.ktor:ktor-client-cio:$ktorVersion")
-    implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
+    // region Network (Ktor)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    // endregion
 
-    //Room (coordinates verbatim from versions/2_action_and_navigation_room_retrofit:app/build.gradle.kts)
-    implementation("androidx.room:room-runtime:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
+    // region Local database (Room)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    // endregion
 
-    //JetBrains
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutinesVersion")
-    // kotlinx-serialization-json 1.13.0: latest stable on Maven Central; its Kotlin 2.3.0
-    // metadata floor (w6-report.md blocker) is satisfied by Kotlin 2.4.21.
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    // region Kotlin libraries
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    // endregion
 
-    //Testing
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // region Tests and debug tooling
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // endregion
 
 }

@@ -59,6 +59,9 @@ fun LeTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
+            // Deprecated from API 35, where edge-to-edge draws behind the status bar. The app
+            // targets 34 (see app/lint.xml), so this call still colors the status bar.
+            @Suppress("DEPRECATION")
             window.statusBarColor = colorScheme.primary.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
         }
